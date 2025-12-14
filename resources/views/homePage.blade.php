@@ -73,7 +73,21 @@
                     </p>
                 </div>
                 <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <p>cocu</p>
+                    @foreach ($categories as $categorie)
+                        <div class="group relative overflow-hidden rounded-lg border border-gray-200 bg-white hover:shadow-lg transition-all cursor-pointer">
+                            <div class="p-6 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-lg font-semibold">{{$categorie->name}}</h3>
+                                    <svg class="h-5 w-5 text-amber-600 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </div>
+                                <p class="text-sm text-gray-600">
+                                    Découvrez notre sélection
+                                </p>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>         
                 <div class="w-full flex justify-center text-center mt-8">
                     <a href="/categories" class="w-1/4 border border-gray-300 hover:bg-amber-600 duration-200 px-4 py-2 rounded-md flex items-center justify-center mx-auto gap-4">
@@ -107,8 +121,6 @@
                 </div>
             </div>
         </section>
-
-
        
         {{-- CTA Section --}}
         <section class="py-16 px-4 bg-amber-600 text-white">
@@ -123,24 +135,5 @@
                 </a>
             </div>
         </section>
-
     </main>
 </x-layouts.app.navBar>
-
- {{-- A FAIRE APRES AVEC LA BASE DE DONNEES --}}
-                    {{-- {['Roman', 'Science-Fiction', 'Fantaisie', 'Thriller', 'Histoire', 'Biographie', 'Jeunesse', 'Poésie'].map((category) => (
-                    <div 
-                        key={category}
-                        className="group relative overflow-hidden rounded-lg border bg-card hover:shadow-lg transition-all cursor-pointer"
-                    >
-                            <div className="p-6 space-y-2">
-                                <div className="flex items-center justify-between">
-                                <h3>{category}</h3>
-                                <ArrowRight className="h-5 w-5 text-primary group-hover:translate-x-1 transition-transform" />
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                                Découvrez notre sélection
-                            </p>
-                        </div>
-                    </div>
-                    ))} --}}

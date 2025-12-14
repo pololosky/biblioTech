@@ -12,12 +12,31 @@ use App\Http\Controllers\homeController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\LivresController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\UserDashController;
 
 
 
 Route::get('/', [homeController::class, 'index'])->name('home');
 
-Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
+Route::prefix('/dashboard')->group(function(){
+    // Route principale du Dashboard
+    Route::get('', [UserDashController::class, 'index'])->name('dashboard');
+    // Routes AJAX pour les listes
+    Route::get('/favorites', [UserDashController::class, 'getFavorites'])->name('dashboard.favorites');
+    Route::get('/save-books', [UserDashController::class, 'getSaveBooks'])->name('dashboard.save-books');
+
+})->middleware(['auth'])->name('dashboard');
+
+// pour un admin
+Route::middleware(['auth'])->prefix('/AdminDashboard')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('AdminDashboard');
+    // la gestion des livres
+    Route::get('/CreateLivres', [LivresController::class, 'create'])->name('livres.create');
+    Route::post('/CreateLivres', [LivresController::class, 'store'])->name('livres.store');
+    Route::get('/edit/{livre_id}', [LivresController::class, 'edit'])->name('livres.edit');
+    Route::post('/edit/{livre_id}', [LivresController::class, 'store'])->name('livres.store');
+    Route::post('/delete/{livre_id}', [LivresController::class,'delete'])->name('livres.delete');
+});
 
 // pour les profiles
 Route::middleware(['auth'])->group(function () {
@@ -41,8 +60,21 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     // pour les categories
-    Route::get('/categories', [CategoriesController::class, 'index'])->name('categories.index');
+    Route::prefix('/categories')->group(function () {
+        Route::get('/', [CategoriesController::class, 'index'])->name('categories.index');
+        // Route::get('/categories/create', [CategoriesController::class, 'create'])->name('categories.create');
+        // Route::post('/categories/store', [CategoriesController::class, 'store'])->name('categories.store');
+    });
 
     // pour les livres
-    Route::get('/livres', [LivresController::class, 'index'])->name('livres.index');
+    Route::prefix('/livres')->group(function(){
+        Route::get('/', [LivresController::class, 'index'])->name('livres.index');
+        Route::post('/{livre}/favorite', [LivresController::class, 'toggleFavorite'])->name('livres.toggle_favorite');
+        Route::post('/{livre}/save-books', [LivresController::class, 'toggleSaveBook'])->name('livres.toggle_save_book');
+        // Route pour afficher la vue de lecture (le conteneur)
+        Route::get('/{livre}/read', [LivresController::class, 'read'])->name('livres.read');
+        // Route pour servir le fichier PDF réel
+        Route::get('/{livre}/file', [LivresController::class, 'showPdfFile'])->name('livres.pdf');
+        
+    });
 });
